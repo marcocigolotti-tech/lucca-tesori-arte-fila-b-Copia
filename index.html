@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Lucca – Tesori d'arte · Fila B | Cigo Studio</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3efe7;color:#19303b;font:22px/1.8 Verdana,Arial,sans-serif}
+header{background:#173c48;color:white;text-align:center;padding:24px;border-bottom:7px solid #dcb15b}h1{font-size:clamp(28px,5vw,42px);margin:0}
+main{max-width:980px;margin:20px auto;background:#fff;border-radius:20px;padding:26px;box-shadow:0 6px 25px #0001}
+button,input,select{font:inherit}label{display:block;margin:12px 0}input,select{padding:10px;width:100%;max-width:420px;border:2px solid #52717b;border-radius:10px}
+button{border:2px solid #215663;border-radius:12px;padding:12px 18px;background:#215663;color:#fff;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:4px solid orange;outline-offset:3px}
+button:disabled{opacity:.5}button.choice{display:block;text-align:left;width:100%;min-height:84px;background:#fff;color:#173c48;margin:12px 0}
+button.choice[aria-pressed=true]{background:#d9eef4;border:3px solid #164956;font-weight:bold}
+.row{display:flex;gap:12px;flex-wrap:wrap;justify-content:space-between;align-items:center}
+progress{width:100%;height:20px;accent-color:#176577}#nav{display:flex;flex-wrap:wrap;gap:6px;margin:18px 0}
+#nav button{background:#fff;color:#174454;padding:7px 12px}#nav button.done{background:#dbf1e7}#nav button.current{outline:3px solid #dcb15b}
+img{display:block;max-width:100%;max-height:430px;object-fit:contain;margin:14px auto}figure{margin:15px auto}figcaption{font-size:.84em;color:#3e5860}
+footer{text-align:center;padding:18px;font-size:14px}[hidden]{display:none!important}
+@media(max-width:600px){main{margin:8px;padding:18px}}@media print{header,footer,#start,#quiz,#print{display:none!important}main{box-shadow:none}}
+</style></head>
+<body><header><img src="https://raw.githubusercontent.com/marcocigolotti-tech/missione-puccini-open-day/main/logo_istituto_trasparente.png" alt="Stemma dell’istituto" style="width:105px;height:105px;object-fit:contain;margin:0 auto 12px;background:transparent;padding:0"><div>EDUCAZIONE CIVICA · VISITA DIDATTICA</div><h1>Lucca – Tesori d'arte</h1><div style="font-size:16px;font-weight:bold">Professor Cigolotti – Cigo Studio</div><p style="font-size:clamp(28px,5vw,38px);font-weight:bold;margin:12px 0 0">FILA B</p></header>
+<main><section id="start"><h2>Inizia la verifica</h2><form id="form"><label>Iniziali di nome e cognome (es. M.C.)<br><input id="student" required autocomplete="off" maxlength="5" pattern="[A-Za-zÀ-ÖØ-öø-ÿ][. ]?[A-Za-zÀ-ÖØ-öø-ÿ][.]?" title="Inserisci soltanto le due iniziali, ad esempio M.C."></label><label>Classe<br><input id="classe" required autocomplete="off"></label><input type="hidden" id="fila" value="B"><p>Hai 50 minuti indicativi. Una risposta per domanda. Puoi cambiare le risposte fino alla consegna definitiva.</p><button>Inizia</button></form></section>
+<section id="quiz" hidden><div class="row"><strong id="counter"></strong><strong id="clock"></strong></div><progress id="progress"></progress><h2 id="question" tabindex="-1" style="font-size:clamp(24px,3vw,30px);line-height:1.55"></h2><div id="pictures"></div><div class="row"><button id="speak" type="button">🔊 Ascolta la domanda</button><button id="speakOptions" type="button">🔊 Ascolta le risposte</button><button id="stopSpeak" type="button">⏹ Ferma lettura</button></div><div id="options"></div><div class="row"><button id="prev" type="button">Indietro</button><button id="next" type="button">Avanti</button></div><nav id="nav" aria-label="Navigazione domande"></nav><button id="finish" type="button">Consegna verifica</button></section>
+<section id="result" hidden><h2>Verifica consegnata</h2><p id="identity"></p><p id="score"></p><p id="grade"></p><p id="elapsed"></p><button id="print" onclick="window.print()">Stampa o salva PDF del risultato</button></section></main>
+<footer>Professor Cigolotti – Cigo Studio</footer>
+<script src="data.js"></script><script>
+const $=id=>document.getElementById(id);let qs=[],answers=[],i=0,started=0,timer,finished=false;
+function shuffle(list){let x=[...list];for(let j=x.length-1;j>0;j--){let k=Math.floor(Math.random()*(j+1));[x[j],x[k]]=[x[k],x[j]]}return x}
+function time(){let s=Math.floor((Date.now()-started)/1000);return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+function stopVoice(){if('speechSynthesis' in window)speechSynthesis.cancel()}
+$('form').onsubmit=e=>{e.preventDefault();qs=shuffle(DATA[$('fila').value]).map(q=>({...q,options:shuffle(q.options)}));answers=Array(qs.length).fill(null);$('start').hidden=true;$('quiz').hidden=false;started=Date.now();timer=setInterval(()=>$('clock').textContent='Tempo: '+time(),1000);render()};
+function render(){stopVoice();let q=qs[i];$('counter').textContent='Domanda '+(i+1)+' di '+qs.length;$('clock').textContent='Tempo: '+time();$('progress').max=qs.length;$('progress').value=answers.filter(x=>x!==null).length;$('question').textContent=q.text;
+$('pictures').replaceChildren();for(let src of q.images||[]){let f=document.createElement('figure'),im=document.createElement('img');im.src=src;im.alt='Fotografia da osservare';im.onerror=()=>{f.style.display='none'};f.append(im);if(q.caption){let c=document.createElement('figcaption');c.textContent=q.caption;f.append(c)}$('pictures').append(f)}
+$('options').replaceChildren();q.options.forEach((o,j)=>{let b=document.createElement('button');b.type='button';b.className='choice';b.textContent=String.fromCharCode(65+j)+'. '+o.text;b.setAttribute('aria-pressed',String(answers[i]===j));b.onclick=()=>{answers[i]=j;render();$('options').children[j].focus()};$('options').append(b)});
+$('prev').disabled=i===0;$('next').disabled=i===qs.length-1;$('nav').replaceChildren();qs.forEach((_,j)=>{let b=document.createElement('button');b.type='button';b.textContent=j+1;b.className=(answers[j]!==null?'done ':'')+(i===j?'current':'');b.title=answers[j]===null?'Senza risposta':'Risposta inserita';b.onclick=()=>go(j);$('nav').append(b)})}
+function go(j){if(j<0||j>=qs.length)return;i=j;render();$('question').focus()}$('prev').onclick=()=>go(i-1);$('next').onclick=()=>go(i+1);
+$('speak').disabled=!('speechSynthesis' in window);$('speak').onclick=()=>{stopVoice();let q=qs[i],u=new SpeechSynthesisUtterance(q.text);u.lang='it-IT';u.rate=.85;speechSynthesis.speak(u)};
+$('speakOptions').disabled=!('speechSynthesis' in window);$('speakOptions').onclick=()=>{stopVoice();let q=qs[i],u=new SpeechSynthesisUtterance(q.options.map((o,j)=>String.fromCharCode(65+j)+'. '+o.text).join('. '));u.lang='it-IT';u.rate=.8;speechSynthesis.speak(u)};$('stopSpeak').onclick=stopVoice;
+$('finish').onclick=()=>{let missing=answers.filter(x=>x===null).length;if(!confirm(missing?'Ci sono '+missing+' domande senza risposta. Confermi la consegna?':'Confermi la consegna definitiva?'))return;
+finished=true;stopVoice();clearInterval(timer);let correct=qs.filter((q,j)=>answers[j]!==null&&q.options[answers[j]].correct).length;let limits=[22,20,18,16,14,11],g=limits.findIndex(n=>correct>=n);
+$('identity').textContent=$('student').value+' · Classe '+$('classe').value+' · Fila '+$('fila').value;$('score').textContent='Risposte corrette: '+correct+' / '+qs.length;$('grade').textContent='Voto secondo griglia: '+(g<0?4:10-g)+'/10';$('elapsed').textContent='Tempo impiegato: '+time();$('quiz').hidden=true;$('result').hidden=false};
+window.addEventListener('beforeunload',e=>{if(started&&!finished){e.preventDefault();e.returnValue=''}});
+</script></body></html>
